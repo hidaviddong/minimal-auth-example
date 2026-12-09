@@ -1,0 +1,11 @@
+{
+  "name": "minimal-auth-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file=.env index.js"
+  },
+  "dependencies": {
+    "jose": "^6.0.0"
+  }
+}

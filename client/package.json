@@ -1,0 +1,15 @@
+{
+  "name": "minimal-auth-client",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build"
+  },
+  "dependencies": {
+    "oidc-spa": "^10.2.18"
+  },
+  "devDependencies": {
+    "vite": "^7.0.0"
+  }
+}

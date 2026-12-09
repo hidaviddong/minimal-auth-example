@@ -12,8 +12,16 @@ if (shouldLoadApp) {
   const app = document.getElementById("app");
 
   if (!oidc.isUserLoggedIn) {
-    app.innerHTML = `<button id="login">Log in</button>`;
-    document.getElementById("login").onclick = () => oidc.login();
+    app.innerHTML = `
+      <select id="lang">
+        <option value="en">English</option>
+        <option value="zh-CN">简体中文</option>
+        <option value="zh-TW">繁體中文</option>
+      </select>
+      <button id="login">Log in</button>
+    `;
+    document.getElementById("login").onclick = () =>
+      oidc.login({ extraQueryParams: { ui_locales: document.getElementById("lang").value } });
   } else {
     const user = oidc.getDecodedIdToken();
     app.innerHTML = `

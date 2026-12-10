@@ -20,8 +20,12 @@ const send = (res, status, data) => {
 };
 
 async function postDemoVideoToThreads(keycloakToken) {
-  // 1. 从 Keycloak Broker 取出用户的 Threads Access Token（1 小时短效 Token；
-  //    生产环境若需离线超过 1 小时或每日采集点赞，拿到后请调 Meta th_exchange_token 换 60 天长效 Token 存业务库）
+  // 1. 从 Keycloak Broker 取出用户的 Threads Access Token
+  // ⚠️ 注意：Keycloak SSO Session（如 14~30 天）只管网站登录态；
+  //    Keycloak Broker 里存的是 Meta 签发的「1 小时短效 Token」（Threads 无标准 refresh_token）。
+  //    生产环境必须在用户登录后 1 小时内，由业务后端调一次：
+  //      GET https://graph.threads.com/access_token?grant_type=th_exchange_token&client_secret=<THREADS_APP_SECRET>&access_token=<short_token>
+  //    升级成「60 天长效 Token」加密存入业务库（到期前用 th_refresh_token 续期），否则 1 小时后发帖会报 code 190 过期。
   const brokerRes = await fetch(`${ISSUER}/broker/threads/token`, {
     headers: { Authorization: `Bearer ${keycloakToken}` },
   });
@@ -40,6 +44,11 @@ async function postDemoVideoToThreads(keycloakToken) {
 
   // 2. 获取 Threads 用户 ID
   const me = await fetch(`${THREADS_API}/me?fields=id,username&access_token=${threadsToken}`).then((r) => r.json());
+  if (me.error?.code === 190) {
+    throw new Error(
+      `Threads 1 小时短效 Token 已过期 (code 190)。生产环境请在登录后 1 小时内通过 th_exchange_token 换 60 天长效 Token 存业务库。原始错误: ${me.error.message}`
+    );
+  }
   if (!me.id) throw new Error(`Threads /me error: ${JSON.stringify(me)}`);
   console.log("[threads] user:", me.username, me.id);
 
